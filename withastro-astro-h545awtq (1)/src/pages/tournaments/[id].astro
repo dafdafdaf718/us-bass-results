@@ -1,0 +1,57 @@
+---
+import { client, type Tournament } from "../../lib/microcms";
+
+export async function getStaticPaths() {
+  const data = await client.get<{ contents: Tournament[] }>({
+    endpoint: "tournaments",
+    queries: { limit: 100 },
+  });
+
+  return data.contents.map((article) => ({
+    params: { id: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props as { article: Tournament };
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{article.title} | 海外バストーナメント結果＆ウィニングパターン</title>
+  </head>
+  <body>
+    <main style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: sans-serif; line-height: 1.7;">
+      <p style="margin-bottom: 1.5rem;">
+        <a href="/">← 一覧へ戻る</a>
+      </p>
+
+      <h1 style="margin-bottom: 0.75rem;">{article.title}</h1>
+
+      <div style="background: #f5f5f5; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+        <p style="margin: 0;">大会：{article.tour_name ?? "未設定"}</p>
+        <p style="margin: 0.25rem 0 0;">湖：{article.lake ?? "未設定"}</p>
+        <p style="margin: 0.25rem 0 0;">開催日：{article.event_date ?? "未設定"}</p>
+        <p style="margin: 0.25rem 0 0;">優勝：{article.winner ?? "未設定"}</p>
+        <p style="margin: 0.25rem 0 0;">ウィニングルアー：{article.winning_lure ?? "未設定"}</p>
+      </div>
+
+      {article.pattern_summary && (
+        <section style="margin-bottom: 2rem;">
+          <h2>パターン概要</h2>
+          <p style="white-space: pre-wrap;">{article.pattern_summary}</p>
+        </section>
+      )}
+
+      {article.body && (
+        <section>
+          <h2>詳細・解説</h2>
+          <div set:html={article.body} />
+        </section>
+      )}
+    </main>
+  </body>
+</html>
